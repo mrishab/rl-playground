@@ -130,11 +130,11 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
       cy.contains("button", "Train 200").click();
 
       // Step single transition
-      cy.contains("button", "1-Step Transition").click();
+      cy.contains("button", "Step Transition").click();
       cy.contains("Last Bellman Update:").should("exist");
 
       // Step simulation
-      cy.contains("button", "Step").click();
+      cy.contains("button", "Step Action").click();
 
       // Toggle continuous play and pause
       cy.contains("button", "Play").click();
@@ -225,7 +225,7 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
     it("switches bandit algorithms and adjusts parameters", () => {
       cy.get("select#bandit-algorithm-select").select("ucb1");
-      cy.contains("UCB Exploration Confidence (c)").should("be.visible");
+      cy.contains("UCB Confidence (c)").should("be.visible");
 
       cy.get("select#bandit-algorithm-select").select("optimistic-initial");
       cy.contains("Initial Q-Value (Q₀)").should("be.visible");
@@ -260,27 +260,27 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
     });
 
     it("renders state values and derived policy", () => {
-      cy.contains("Value Iteration Controls").should("be.visible");
-      cy.contains("State Values V*(s)").should("be.visible");
+      cy.contains("DP Controls").should("be.visible");
+      cy.contains("State Values & Greedy Policy").should("be.visible");
       cy.contains("Discount Factor (γ):").should("be.visible");
     });
 
     it("performs single sweep, runs to convergence, and resets", () => {
-      cy.contains("button", "Step 1 Sweep").click();
+      cy.contains("button", "Step Sweep").click();
       cy.contains("Sweeps").parent().find(".font-mono").should("contain", "1");
 
-      cy.contains("button", "Run to Convergence").click();
+      cy.contains("button", "Run Convergence").click();
       cy.contains("Converged").should("be.visible");
 
       // Reset
-      cy.get("button[title='Reset DP Values']").click();
+      cy.get("button[title='Reset DP']").click();
       cy.contains("Sweeps").parent().find(".font-mono").should("contain", "0");
     });
 
     it("inspects state Bellman equation breakdown", () => {
-      cy.contains("button", "Step 1 Sweep").click();
+      cy.contains("button", "Step Sweep").click();
       cy.get("[data-testid='dp-grid-cells'] button").eq(0).click();
-      cy.contains("Mathematical Inspector: State").should("exist");
+      cy.contains("Inspector: State").should("exist");
     });
   });
 
@@ -292,8 +292,8 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
     it("renders saved agents empty state when no agents are saved", () => {
       cy.contains("Saved Policies & Agents").should("be.visible");
-      cy.contains("No saved agents").should("be.visible");
-      cy.contains("Go to GridWorld Lab").should("be.visible");
+      cy.contains("No agents yet").should("be.visible");
+      cy.contains("Open GridWorld").should("be.visible");
     });
 
     it("manages saved agent lifecycle: save in GridWorld, view, search, load, and delete", () => {
@@ -306,16 +306,16 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
       cy.visit("agents");
       cy.contains("Saved Policies & Agents").should("be.visible");
       cy.contains("Episodes").should("exist");
-      cy.contains("Load in GridWorld").should("be.visible");
+      cy.contains("Load Policy").should("be.visible");
 
       // 3. Search and filter
       cy.get("input[placeholder*='Search']").type("Q-LEARNING");
-      cy.contains("Load in GridWorld").should("be.visible");
+      cy.contains("Load Policy").should("be.visible");
 
       cy.get("input[placeholder*='Search']")
         .clear()
         .type("NONEXISTENT_QUERY_12345");
-      cy.contains("No saved agents").should("be.visible");
+      cy.contains("No saved agents found matching").should("be.visible");
 
       cy.get("input[placeholder*='Search']").clear();
 
@@ -323,13 +323,13 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
       cy.contains("button", "Export All").should("be.visible");
 
       // 5. Load into GridWorld
-      cy.contains("button", "Load in GridWorld").click();
+      cy.contains("button", "Load Policy").click();
       cy.url().should("include", "/gridworld");
 
       // 6. Delete agent
       cy.visit("agents");
       cy.get("button[title='Delete Agent']").first().click();
-      cy.contains("No saved agents").should("be.visible");
+      cy.contains("No agents yet").should("be.visible");
     });
   });
 
@@ -347,17 +347,20 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
     it("completes undergraduate self-check quiz and displays score and explanations", () => {
       // Answer questions
-      cy.get("button").contains("Q-learning is off-policy").click();
-      cy.get("button").contains("SARSA accounts for epsilon-greedy").click();
-      cy.get("button").contains("Maximization bias arises from using").click();
-      cy.get("button").contains("Optimism in the face of uncertainty").click();
-      cy.get("button").contains("Full knowledge of the environment").click();
+      cy.contains("button", "Q-learning targets max_a' Q(s',a')").click();
+      cy.contains("button", "SARSA accounts for epsilon exploration").click();
+      cy.contains(
+        "button",
+        "It decouples action selection and evaluation",
+      ).click();
+      cy.contains("button", "Uncertainty bonuses that shrink").click();
+      cy.contains("button", "Complete transition probabilities").click();
 
       // Submit
       cy.contains("button", "Submit Answers").click();
 
       // Verify score display
-      cy.contains("Score: 5 / 5").should("exist");
+      cy.contains("Final Score: 5 / 5").should("exist");
       cy.contains("Explanation:").should("exist");
 
       // Retry
@@ -385,18 +388,18 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
       cy.contains("button", "Grid Strategy").should("be.visible");
 
       // Verify controller mode toggle buttons
-      cy.contains("button", "Train with RL").should("be.visible");
-      cy.contains("button", "Try with A* / Search").should("be.visible");
+      cy.contains("button", "Run RL").should("be.visible");
+      cy.contains("button", "Run Search").should("be.visible");
     });
 
     it("toggles controller mode between RL and Search / A* Heuristics", () => {
       // Toggle to search mode
-      cy.contains("button", "Try with A* / Search").click();
-      cy.contains("Search / Deterministic Mode Active").should("be.visible");
+      cy.contains("button", "Run Search").click();
+      cy.contains("Deterministic Search Active").should("be.visible");
 
       // Toggle back to RL mode
-      cy.contains("button", "Train with RL").click();
-      cy.contains("Reinforcement Learning Policy Active").should("be.visible");
+      cy.contains("button", "Run RL").click();
+      cy.contains("RL Policy Active").should("be.visible");
     });
 
     it("supports shared game controls: speed selector, play/pause, reset, and hyperparams", () => {
@@ -408,11 +411,11 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
       // Play and pause
       cy.contains("button", "Live Run").click();
       cy.wait(300);
-      cy.contains("button", "Pause").click();
+      cy.contains("button", "Pause Run").click();
 
       // Step & Train
       cy.contains("button", "Step").click();
-      cy.contains("button", "+50").click();
+      cy.contains("button", "Train 50").click();
 
       // Reset episode
       cy.get("button[title='Reset Game Episode']").click();
@@ -443,16 +446,14 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
       it("displays search comparison banner and executes steps in both modes", () => {
         // Search mode
-        cy.contains("button", "Try with A* / Search").click();
-        cy.contains("Search / Deterministic Mode Active").should("be.visible");
+        cy.contains("button", "Run Search").click();
+        cy.contains("Deterministic Search Active").should("be.visible");
         cy.contains("button", "Step").click();
 
         // Train with RL mode
-        cy.contains("button", "Train with RL").click();
-        cy.contains("Reinforcement Learning Policy Active").should(
-          "be.visible",
-        );
-        cy.contains("button", "+50").click();
+        cy.contains("button", "Run RL").click();
+        cy.contains("RL Policy Active").should("be.visible");
+        cy.contains("button", "Train 50").click();
         cy.contains("Episodes").should("exist");
       });
     });
@@ -473,7 +474,7 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
       it("steps slot pulls and trains batch", () => {
         cy.contains("button", "Step").click();
-        cy.contains("button", "+50").click();
+        cy.contains("button", "Train 50").click();
         cy.contains("Episodes").should("exist");
       });
     });
@@ -492,7 +493,7 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
       it("steps daily inventory cycle and batch trains seasons", () => {
         cy.contains("button", "Step").click();
-        cy.contains("button", "+50").click();
+        cy.contains("button", "Train 50").click();
         cy.contains("Episodes").should("exist");
       });
     });
@@ -515,7 +516,7 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
       it("steps car kinematics and trains neural network continuous policy", () => {
         cy.contains("button", "Step").click();
-        cy.contains("button", "+50").click();
+        cy.contains("button", "Train 50").click();
         cy.contains("Episodes").should("exist");
         cy.contains("button", "Boost!").click();
       });
@@ -524,26 +525,26 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
     describe("Classic Games: Pong, Pac-Man, Grid Chess, and Grid Strategy", () => {
       it("switches through all classic games, verifies comparison banner, and trains episodes", () => {
         cy.contains("button", "Pong").click();
-        cy.contains("Reinforcement Learning Policy Active").should("exist");
+        cy.contains("RL Policy Active").should("exist");
         cy.contains("button", "Step").click();
 
         cy.contains("button", "Pac-Man").click();
-        cy.contains("Reinforcement Learning Policy Active").should("exist");
+        cy.contains("RL Policy Active").should("exist");
         cy.contains("button", "Step").click();
 
         cy.contains("button", "Grid Chess").click();
-        cy.contains("Reinforcement Learning Policy Active").should("exist");
+        cy.contains("RL Policy Active").should("exist");
         cy.contains("button", "Step").click();
 
         cy.contains("button", "Grid Strategy").click();
-        cy.contains("Reinforcement Learning Policy Active").should("exist");
+        cy.contains("RL Policy Active").should("exist");
         cy.contains("button", "Step").click();
-        cy.contains("button", "+50").click();
+        cy.contains("button", "Train 50").click();
         cy.contains("Episodes").should("exist");
 
         // Toggle search mode and verify search comparison banner in classic games
-        cy.contains("button", "Try with A* / Search").click();
-        cy.contains("Search / Deterministic Mode Active").should("be.visible");
+        cy.contains("button", "Run Search").click();
+        cy.contains("Deterministic Search Active").should("be.visible");
       });
     });
   });
