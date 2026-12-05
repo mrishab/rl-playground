@@ -319,8 +319,8 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
       cy.get("input[placeholder*='Search']").clear();
 
-      // 4. Verify Export All button
-      cy.contains("button", "Export All").should("be.visible");
+      // 4. Verify Export Agents button
+      cy.contains("button", "Export Agents").should("be.visible");
 
       // 5. Load into GridWorld
       cy.contains("button", "Load Policy").click();
@@ -516,9 +516,9 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
 
       it("steps car kinematics and trains neural network continuous policy", () => {
         cy.contains("button", "Step").click();
+        cy.contains("button", "Boost!").click();
         cy.contains("button", "Train 50").click();
         cy.contains("Episodes").should("exist");
-        cy.contains("button", "Boost!").click();
       });
     });
 
