@@ -329,6 +329,7 @@ describe("RL Playground - Comprehensive End-to-End Test Suite", () => {
       // 6. Delete agent
       cy.visit("agents");
       cy.get("button[title='Delete Agent']").first().click();
+      cy.contains("button", "Delete").click();
       cy.contains("No agents yet").should("be.visible");
     });
   });
